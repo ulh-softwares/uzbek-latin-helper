@@ -1,0 +1,53 @@
+name: Build Uzbek Latin Helper Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Prepare assets, UIA wrapper and dictionaries
+        run: |
+          python -c "from ulh.assets_prep import ensure_assets; ensure_assets()"
+          python -c "import comtypes.client; comtypes.client.GetModule('UIAutomationCore.dll')"
+          python tools/build_dicts.py
+
+      - name: Build EXE with PyInstaller
+        run: |
+          pyinstaller --noconsole --onefile `
+            --icon=assets/favicon.ico `
+            --add-data "assets;assets" `
+            --add-data "data;data" `
+            --hidden-import=comtypes.gen.UIAutomationClient `
+            --name "UzbekLatinHelper" main.py
+
+      - name: Install Inno Setup & compile installer
+        shell: powershell
+        run: |
+          choco install innosetup -y
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { $iscc = (Get-Command iscc -ErrorAction Stop).Source }
+          & $iscc installer.iss
+
+      - name: Upload Installer EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: UzbekLatinHelper_Setup_v2.0.1
+          path: Output/UzbekLatinHelper_Setup_v2.0.1.exe
