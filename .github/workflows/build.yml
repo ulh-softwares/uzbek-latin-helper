@@ -5,16 +5,47 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Unpack the project archive
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Path . -Filter "*project*.zip" | Select-Object -First 1
+          if (-not $zip) { throw "Upload UzbekLatinHelper_2.0.1_project.zip to the root of the repository (Add file -> Upload files)." }
+          Write-Host "Using archive: $($zip.Name)"
+          Expand-Archive -Path $zip.FullName -DestinationPath . -Force
+          if (-not (Test-Path "ULH\run.py")) { throw "Archive does not contain the ULH folder with the project." }
+
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install -r requirements.txt pyinstaller
-      - run: pyinstaller --noconfirm --clean ulh.spec
+        with:
+          python-version: "3.12"
+
+      - name: Check that all project files are present
+        working-directory: ULH
+        run: python tools/check_files.py
+
+      - name: Install dependencies
+        working-directory: ULH
+        run: pip install -r requirements.txt pyinstaller
+
+      - name: Build the program
+        working-directory: ULH
+        run: pyinstaller --noconfirm --clean ulh.spec
+
       - name: Self-test the built program
+        working-directory: ULH
         shell: pwsh
         run: |
           $p = Start-Process -FilePath "dist\UzbekLatinHelper\UzbekLatinHelper.exe" -ArgumentList "--selftest" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "self-test failed, exit code $($p.ExitCode)" }
-      - run: choco install innosetup -y --no-progress
-      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\ulh.iss'
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build the installer
+        working-directory: ULH
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\ulh.iss'
+
       - uses: actions/upload-artifact@v4
-        with: { name: UzbekLatinHelper-Setup, path: dist-installer/*.exe }
+        with:
+          name: UzbekLatinHelper-Setup
+          path: ULH/dist-installer/*.exe
