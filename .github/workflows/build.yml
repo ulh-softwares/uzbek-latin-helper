@@ -8,10 +8,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt pyinstaller
-      - run: >
-          pyinstaller --noconfirm --clean --windowed --name UzbekLatinHelper --icon src/ulh/assets/icon.ico
-          --paths src --add-data "src/ulh/data;ulh/data" --add-data "src/ulh/assets;ulh/assets"
-          --exclude-module tkinter run.py
+      - run: pyinstaller --noconfirm --clean ulh.spec
+      - name: Self-test the built program
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\UzbekLatinHelper\UzbekLatinHelper.exe" -ArgumentList "--selftest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "self-test failed, exit code $($p.ExitCode)" }
       - run: choco install innosetup -y --no-progress
       - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\ulh.iss'
       - uses: actions/upload-artifact@v4
