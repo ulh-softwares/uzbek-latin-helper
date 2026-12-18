@@ -1,0 +1,8 @@
+# only needed to regenerate word lists / mascot frames / icon and to run the tests
+wordfreq
+numpy
+scipy
+pillow
+python-docx
+openpyxl
+python-pptx
