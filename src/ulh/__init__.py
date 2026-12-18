@@ -1,0 +1,6 @@
+__version__ = "2.0.1"
+APP_NAME = "Uzbek Latin Helper"
+AUTHOR = "Zafar Vakhobov"
+LINK_TELEGRAM = "https://t.me/ulh_releases"
+LINK_WEBSITE = "https://ulh-online.uz/"
+LINK_INSTAGRAM = "https://instagram.com/lanigiromusic"
