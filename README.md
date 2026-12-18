@@ -4,7 +4,7 @@ Windows-программа (Python + PySide6): старый узбекский �
 
 ## Сборка установщика (на Windows)
 1. Установите Python 3.12 и [Inno Setup 6](https://jrsoftware.org/isinfo.php).
-2. Запустите `build.bat` → `dist-installer\UzbekLatinHelper_Setup_2.0.1.exe`.
+2. Запустите `build.bat` (он использует `ulh.spec` — не запускайте `pyinstaller run.py` вручную, иначе модули `ulh.*` не попадут в сборку) → `dist-installer\UzbekLatinHelper_Setup_2.0.1.exe`.
    Либо загрузите папку на GitHub: workflow `.github/workflows/build.yml` соберёт установщик сам (Actions → Artifacts).
 
 Запуск без сборки: `pip install -r requirements.txt` → `python run.py`.
